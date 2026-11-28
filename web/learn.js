@@ -70,7 +70,7 @@
 
   function goCourt(caseId, eventName) {
     window.trackEvent?.(eventName, { case_id: caseId });
-    learnTab.parentElement.querySelector('[data-tab="court"]').click();
+    document.querySelector('[data-tab="court"]').click();
     window.courtOpenCase?.(caseId);
   }
 
@@ -141,7 +141,7 @@
       const actions = document.createElement("div");
       actions.className = "learn-theme-actions";
       actions.appendChild(actionButton("问一个问题", "outline-btn", () => {
-        learnTab.parentElement.querySelector('[data-tab="qa"]').click();
+        document.querySelector('[data-tab="qa"]').click();
         document.getElementById("qa-input")?.focus();
       }));
       actions.appendChild(actionButton("整理一个事项", "outline-btn", () => {

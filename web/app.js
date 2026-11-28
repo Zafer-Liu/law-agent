@@ -6,23 +6,102 @@
   // ---- 路径前缀：支持挂载在子路径（如 /law/）；根路径部署时为空串 ----
   const API_BASE = location.pathname.replace(/\/[^/]*$/, "");
 
-  // ---- 应用导航 ----
-  const tabs = document.querySelectorAll(".tab");
+  // ---- 应用导航与法律学习菜单 ----
+  const tabs = document.querySelectorAll(".tabs [data-tab]");
   const panels = document.querySelectorAll(".tab-panel");
+  const learningToggle = document.getElementById("learning-toggle");
+  const learningMenu = document.getElementById("learning-menu");
+  const learningOptions = [...learningMenu.querySelectorAll("[data-tab]")];
   let activeTab = "qa";
+
+  function positionLearningMenu() {
+    if (learningMenu.hidden) return;
+    const anchor = learningToggle.getBoundingClientRect();
+    const width = Math.min(280, document.documentElement.clientWidth - 32);
+    learningMenu.style.width = `${width}px`;
+    learningMenu.style.left = `${Math.max(16, Math.min(anchor.left, document.documentElement.clientWidth - width - 16))}px`;
+    const top = anchor.bottom + 8;
+    learningMenu.style.top = `${top}px`;
+    learningMenu.style.maxHeight = `${Math.max(0, innerHeight - top - 16)}px`;
+  }
+
+  function closeLearningMenu(restoreFocus = false) {
+    const wasOpen = !learningMenu.hidden;
+    learningMenu.hidden = true;
+    learningToggle.setAttribute("aria-expanded", "false");
+    if (wasOpen && restoreFocus) learningToggle.focus({ preventScroll: true });
+  }
+
+  function openLearningMenu(index = -1) {
+    learningMenu.hidden = false;
+    learningToggle.setAttribute("aria-expanded", "true");
+    positionLearningMenu();
+    const selected = learningOptions.find((option) => option.classList.contains("active"));
+    (learningOptions[index] || selected || learningOptions[0]).focus({ preventScroll: true });
+  }
+
+  learningToggle.addEventListener("click", () => {
+    if (learningMenu.hidden) openLearningMenu();
+    else closeLearningMenu(true);
+  });
+  learningToggle.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    openLearningMenu(event.key === "ArrowUp" ? learningOptions.length - 1 : 0);
+  });
+  learningMenu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeLearningMenu(true);
+      return;
+    }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      closeLearningMenu();
+      (event.shiftKey ? learningToggle : document.getElementById("tab-button-court")).focus();
+      return;
+    }
+    const index = learningOptions.indexOf(document.activeElement);
+    const targets = {
+      ArrowDown: (index + 1) % learningOptions.length,
+      ArrowUp: (index - 1 + learningOptions.length) % learningOptions.length,
+      Home: 0,
+      End: learningOptions.length - 1,
+    };
+    if (event.key in targets) {
+      event.preventDefault();
+      learningOptions[targets[event.key]].focus();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!learningMenu.contains(event.target) && !learningToggle.contains(event.target)) closeLearningMenu();
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!learningMenu.contains(event.target) && event.target !== learningToggle) closeLearningMenu();
+  });
+  window.addEventListener("resize", positionLearningMenu);
+
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const next = tab.dataset.tab;
       if (next !== activeTab) track("module_switch", { from: activeTab, to: next });
       activeTab = next;
-      tabs.forEach((t) => t.classList.remove("active"));
+      tabs.forEach((t) => {
+        t.classList.remove("active");
+        t.removeAttribute("aria-current");
+      });
       panels.forEach((p) => p.classList.remove("active"));
-      tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
       tab.classList.add("active");
-      tab.setAttribute("aria-selected", "true");
-      if (innerWidth <= 960) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-      document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
-      document.body.classList.toggle("qa-active", tab.dataset.tab === "qa");
+      tab.setAttribute("aria-current", "page");
+      const isLearning = learningMenu.contains(tab);
+      learningToggle.classList.toggle("active", isLearning);
+      learningToggle.setAttribute("aria-label", isLearning ? `法律学习，当前：${tab.getAttribute("aria-label")}` : "法律学习");
+      closeLearningMenu(isLearning);
+      const navTarget = isLearning ? learningToggle : tab;
+      if (innerWidth <= 960) navTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+      document.getElementById("tab-" + next).classList.add("active");
+      document.body.classList.toggle("qa-active", next === "qa");
       closeConversationDrawer();
     });
   });

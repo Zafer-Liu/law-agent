@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/pet.css">
   <link rel="stylesheet" href="assets/case-search.css">
   <link rel="stylesheet" href="assets/case-graph.css">
+  <link rel="stylesheet" href="assets/navigation.css">
 </head>
 <body>
   <header class="topbar">
@@ -24,21 +25,44 @@
       <span class="edition-rule"></span>
       <span>OPEN SOURCE</span>
     </div>
-    <nav class="tabs" role="tablist" aria-label="主要功能">
-      <button id="tab-button-qa" class="tab active" data-tab="qa" role="tab"
-        aria-selected="true" aria-controls="tab-qa">法律问答</button>
-      <button id="tab-button-matter" class="tab" data-tab="matter" role="tab"
-        aria-selected="false" aria-controls="tab-matter">问题工作台</button>
-      <button id="tab-button-cases" class="tab" data-tab="cases" role="tab"
-        aria-selected="false" aria-controls="tab-cases">类案检索</button>
-      <button id="tab-button-graph" class="tab" data-tab="graph" role="tab"
-        aria-selected="false" aria-controls="tab-graph">知识图谱</button>
-      <button id="tab-button-court" class="tab" data-tab="court" role="tab"
-        aria-selected="false" aria-controls="tab-court">模拟法庭</button>
-      <button id="tab-button-basics" class="tab" data-tab="basics" role="tab"
-        aria-selected="false" aria-controls="tab-basics">法律常识</button>
-      <button id="tab-button-learn" class="tab" data-tab="learn" role="tab"
-        aria-selected="false" aria-controls="tab-learn">学习地图</button>
+    <nav class="tabs" aria-label="主要功能">
+      <button id="tab-button-qa" class="tab active" data-tab="qa" type="button"
+        aria-current="page" aria-controls="tab-qa">法律问答</button>
+      <button id="tab-button-matter" class="tab" data-tab="matter" type="button"
+        aria-controls="tab-matter">法律问题</button>
+      <button id="learning-toggle" class="tab learning-trigger" type="button"
+        aria-haspopup="menu" aria-expanded="false" aria-controls="learning-menu">
+        <span>法律学习</span>
+        <svg class="learning-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+      </button>
+      <button id="tab-button-court" class="tab" data-tab="court" type="button"
+        aria-controls="tab-court">模拟法庭</button>
+      <div id="learning-menu" class="learning-menu" role="menu" aria-label="法律学习" hidden>
+        <button id="tab-button-basics" class="tab learning-option" data-tab="basics" type="button"
+          role="menuitem" aria-label="法律常识" aria-describedby="learning-basics-note" aria-controls="tab-basics" tabindex="-1">
+          <span class="learning-label">法律常识</span>
+          <span id="learning-basics-note" class="learning-note">了解常见法律与办事流程</span>
+          <svg class="learning-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>
+        </button>
+        <button id="tab-button-cases" class="tab learning-option" data-tab="cases" type="button"
+          role="menuitem" aria-label="法律案例" aria-describedby="learning-cases-note" aria-controls="tab-cases" tabindex="-1">
+          <span class="learning-label">法律案例</span>
+          <span id="learning-cases-note" class="learning-note">检索民事案例，对照事实与争点</span>
+          <svg class="learning-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>
+        </button>
+        <button id="tab-button-graph" class="tab learning-option" data-tab="graph" type="button"
+          role="menuitem" aria-label="知识图谱" aria-describedby="learning-graph-note" aria-controls="tab-graph" tabindex="-1">
+          <span class="learning-label">知识图谱</span>
+          <span id="learning-graph-note" class="learning-note">沿案件、证据与法条查看关系</span>
+          <svg class="learning-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>
+        </button>
+        <button id="tab-button-learn" class="tab learning-option" data-tab="learn" type="button"
+          role="menuitem" aria-label="学习地图" aria-describedby="learning-map-note" aria-controls="tab-learn" tabindex="-1">
+          <span class="learning-label">学习地图</span>
+          <span id="learning-map-note" class="learning-note">回顾学习进度，继续复习与练习</span>
+          <svg class="learning-check" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>
+        </button>
+      </div>
     </nav>
     <div id="auth-area" class="auth-area"></div>
     <button id="settings-button" class="settings-button" type="button"
@@ -52,7 +76,7 @@
   </header>
 
   <!-- ==================== 法律问答 Tab ==================== -->
-  <main id="tab-qa" class="tab-panel qa-panel active" role="tabpanel" aria-labelledby="tab-button-qa">
+  <main id="tab-qa" class="tab-panel qa-panel active" role="region" aria-labelledby="tab-button-qa">
     <div class="qa-workspace">
       <aside id="conversation-sidebar" class="conversation-sidebar" aria-label="对话历史">
         <div class="conversation-sidebar-head">
@@ -183,7 +207,7 @@
   </main>
 
   <!-- ==================== 问题工作台 Tab ==================== -->
-  <main id="tab-matter" class="tab-panel matter-panel" role="tabpanel" aria-labelledby="tab-button-matter">
+  <main id="tab-matter" class="tab-panel matter-panel" role="region" aria-labelledby="tab-button-matter">
     <div class="matter-workspace">
       <aside class="matter-sidebar" aria-label="我的事项">
         <div class="matter-sidebar-head">
@@ -269,7 +293,7 @@
   </main>
 
   <!-- ==================== 模拟法庭 Tab ==================== -->
-  <main id="tab-court" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-court">
+  <main id="tab-court" class="tab-panel" role="region" aria-labelledby="tab-button-court">
     <!-- 案例选择 -->
     <div id="court-select" class="court-select">
       <span class="section-kicker">模拟法庭</span>
@@ -489,7 +513,7 @@
     </div>
   </main>
 
-  <main id="tab-cases" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-cases">
+  <main id="tab-cases" class="tab-panel" role="region" aria-labelledby="tab-button-cases">
     <div class="learn-wrap">
       <header class="matter-head">
         <span class="section-kicker">课程案例库</span>
@@ -511,7 +535,7 @@
     </div>
   </main>
 
-  <main id="tab-graph" class="tab-panel case-graph" role="tabpanel" aria-labelledby="tab-button-graph">
+  <main id="tab-graph" class="tab-panel case-graph" role="region" aria-labelledby="tab-button-graph">
     <div class="learn-wrap">
       <header class="matter-head">
         <span class="section-kicker">案例关系</span>
@@ -521,7 +545,7 @@
       </header>
       <form id="cg-form" class="cg-form">
         <label for="cg-number">案例编号 <input id="cg-number" type="number" min="1" max="1000" value="15" required></label>
-        <label for="cg-facet">关系视图 <select id="cg-facet"><option value="evidence">原文要素与证据</option><option value="law">法条引用路径</option><option value="metadata">主体、法院与结果</option></select></label>
+        <label for="cg-facet">关系视图 <select id="cg-facet" class="ui-select"><option value="evidence">原文要素与证据</option><option value="law">法条引用路径</option><option value="metadata">主体、法院与结果</option></select></label>
         <button type="submit" class="outline-btn">查看案件</button>
       </form>
       <div class="cg-samples" aria-label="图谱示例案件">
@@ -544,7 +568,7 @@
   </main>
 
   <!-- ==================== 法律常识 Tab ==================== -->
-  <main id="tab-basics" class="tab-panel basics-panel" role="tabpanel" aria-labelledby="tab-button-basics">
+  <main id="tab-basics" class="tab-panel basics-panel" role="region" aria-labelledby="tab-button-basics">
     <div class="learn-wrap basics-wrap">
       <header class="matter-head">
         <span class="section-kicker">法律常识</span>
@@ -561,7 +585,7 @@
   </main>
 
   <!-- ==================== 学习地图 Tab ==================== -->
-  <main id="tab-learn" class="tab-panel learn-panel" role="tabpanel" aria-labelledby="tab-button-learn">
+  <main id="tab-learn" class="tab-panel learn-panel" role="region" aria-labelledby="tab-button-learn">
     <div class="learn-wrap">
       <header class="matter-head">
         <span class="section-kicker">学习地图</span>
