@@ -1,0 +1,50 @@
+[
+  {
+    "id": "Q1",
+    "title": "按实体类型统计图谱规模",
+    "cypher": "MATCH (n) RETURN n.kind, count(n) ORDER BY count(n) DESC",
+    "columns": ["kind", "count"]
+  },
+  {
+    "id": "Q2",
+    "title": "案例15的关系与法条出处",
+    "cypher": "MATCH (c:Case {case_no: 15})-[r]->(n) RETURN type(r), n.kind, n.name ORDER BY n.kind, n.name LIMIT 20",
+    "columns": ["relation", "kind", "name"]
+  },
+  {
+    "id": "Q3",
+    "title": "案例15的结清表述，区分诉辩与裁判理由",
+    "cypher": "MATCH (c:Case {case_no: 15})-[:HAS_MENTION]->(m:Mention)-[:OF_FEATURE]->(f:Feature {id: 'feature:settled'}) RETURN m.section, m.quote ORDER BY m.section",
+    "columns": ["section", "quote"]
+  },
+  {
+    "id": "Q4",
+    "title": "从案例11通过合同法第211条查找关联案件",
+    "cypher": "MATCH (a:Case {case_no: 11})-[:CITES]->(p:Article)<-[:CITES]-(b:Case) WHERE p.law = '中华人民共和国合同法' AND p.article = 211 AND b.case_no <> 11 RETURN DISTINCT b.case_no, b.cause, p.name ORDER BY b.case_no LIMIT 20",
+    "columns": ["case_no", "cause", "shared_article"]
+  },
+  {
+    "id": "Q5",
+    "title": "在上讲Qwen候选中识别仅有程序性结果线索的文书",
+    "cypher": "MATCH (q:RetrievalQuery)-[r:VECTOR_CANDIDATE]->(c:Case)-[:HAS_DECISION]->(d:Decision) WHERE q.query_no IN [4,9] AND r.rank <= 3 RETURN q.query_no, r.rank, c.case_no, c.doc_type, d.procedural_cue ORDER BY q.query_no, r.rank",
+    "columns": ["query_no", "rank", "case_no", "doc_type", "procedural_cue"]
+  },
+  {
+    "id": "Q6",
+    "title": "民间借贷案件中裁判理由出现未约定利息表述",
+    "cypher": "MATCH (c:Case)-[:HAS_MENTION]->(m:Mention)-[:OF_FEATURE]->(f:Feature {id:'feature:no-interest'}) WHERE c.cause='民间借贷纠纷' AND m.section='裁判理由' RETURN c.case_no, m.quote ORDER BY c.case_no LIMIT 12",
+    "columns": ["case_no", "quote"]
+  },
+  {
+    "id": "Q7",
+    "title": "通过欠条证据连接劳务和追索劳动报酬案件",
+    "cypher": "MATCH (c:Case)-[:HAS_MENTION]->(m:Mention)-[:OF_FEATURE]->(f:Feature {id:'feature:iou'}) WHERE c.cause IN ['劳务合同纠纷','追索劳动报酬纠纷','拖欠劳动报酬纠纷'] AND m.section='裁判理由' RETURN DISTINCT c.case_no, c.cause, m.quote ORDER BY c.case_no LIMIT 12",
+    "columns": ["case_no", "cause", "quote"]
+  },
+  {
+    "id": "Q8",
+    "title": "Qwen第8问候选中再检索合同法第109条引用路径",
+    "cypher": "MATCH (q:RetrievalQuery {query_no:8})-[r:VECTOR_CANDIDATE]->(c:Case)-[:CITES]->(a:Article) WHERE a.law='中华人民共和国合同法' AND a.article=109 RETURN c.case_no, r.rank, a.name ORDER BY r.rank",
+    "columns": ["case_no", "rank", "article"]
+  }
+]

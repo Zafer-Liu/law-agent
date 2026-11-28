@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/pet.css">
   <link rel="stylesheet" href="assets/case-search.css">
+  <link rel="stylesheet" href="assets/case-graph.css">
 </head>
 <body>
   <header class="topbar">
@@ -30,6 +31,8 @@
         aria-selected="false" aria-controls="tab-matter">问题工作台</button>
       <button id="tab-button-cases" class="tab" data-tab="cases" role="tab"
         aria-selected="false" aria-controls="tab-cases">类案检索</button>
+      <button id="tab-button-graph" class="tab" data-tab="graph" role="tab"
+        aria-selected="false" aria-controls="tab-graph">知识图谱</button>
       <button id="tab-button-court" class="tab" data-tab="court" role="tab"
         aria-selected="false" aria-controls="tab-court">模拟法庭</button>
       <button id="tab-button-basics" class="tab" data-tab="basics" role="tab"
@@ -508,6 +511,38 @@
     </div>
   </main>
 
+  <main id="tab-graph" class="tab-panel case-graph" role="tabpanel" aria-labelledby="tab-button-graph">
+    <div class="learn-wrap">
+      <header class="matter-head">
+        <span class="section-kicker">案例关系</span>
+        <h2>民事案例知识图谱</h2>
+        <p class="muted">从案件查看原文要素、法条引用和诉讼主体。点击节点，核对关系的原文出处。</p>
+        <p id="cg-overview" class="cg-status"></p>
+      </header>
+      <form id="cg-form" class="cg-form">
+        <label for="cg-number">案例编号 <input id="cg-number" type="number" min="1" max="1000" value="15" required></label>
+        <label for="cg-facet">关系视图 <select id="cg-facet"><option value="evidence">原文要素与证据</option><option value="law">法条引用路径</option><option value="metadata">主体、法院与结果</option></select></label>
+        <button type="submit" class="outline-btn">查看案件</button>
+      </form>
+      <div class="cg-samples" aria-label="图谱示例案件">
+        <button type="button" class="text-btn" data-graph-case="15">货款结清 · 15</button>
+        <button type="button" class="text-btn" data-graph-case="11">借款利息 · 11</button>
+        <button type="button" class="text-btn" data-graph-case="322">劳务报酬 · 322</button>
+        <button type="button" class="text-btn" data-graph-case="106">程序裁定 · 106</button>
+        <button type="button" class="text-btn" data-graph-case="382">离婚案件 · 382</button>
+      </div>
+      <div class="cg-legend" aria-label="节点类别图例"><span><i class="cg-key cg-key-case" aria-hidden="true"></i>案件</span><span><i class="cg-key cg-key-shared" aria-hidden="true"></i>法律／机构／概念</span><span><i class="cg-key cg-key-span" aria-hidden="true"></i>案内主体／原文／结果</span></div>
+      <p id="cg-status" class="cg-status" role="status">选择案件查看关系。</p>
+      <div id="cg-workspace" class="cg-workspace" hidden>
+        <div class="cg-network"><svg id="cg-svg" class="cg-svg" viewBox="0 0 1040 700" role="img" aria-label="所选案件的实际节点关系图"></svg></div>
+        <aside class="cg-detail" aria-label="节点详情"><h3 id="cg-detail-title">选择节点查看来源</h3><div id="cg-detail"></div></aside>
+      </div>
+      <details id="cg-relations" class="cg-relations" hidden><summary>以表格阅读当前关系</summary><div class="cg-table-wrap"><table class="cg-table"><thead><tr><th>起点</th><th>关系</th><th>终点</th></tr></thead><tbody id="cg-edge-rows"></tbody></table></div></details>
+      <section class="cg-related" aria-label="关联案件"><button id="cg-related" type="button" class="text-btn" disabled>按共同法条找关联案件</button><p class="muted">共同引用是进一步比较的线索，不直接表示属于类案。</p><div id="cg-related-results" aria-live="polite"></div></section>
+      <p class="cg-note">原文提及不等于已经查明的事实。历史裁判引用的法律名称、条号和当前效力需要分别核对。</p>
+    </div>
+  </main>
+
   <!-- ==================== 法律常识 Tab ==================== -->
   <main id="tab-basics" class="tab-panel basics-panel" role="tabpanel" aria-labelledby="tab-button-basics">
     <div class="learn-wrap basics-wrap">
@@ -715,5 +750,6 @@
   <script src="assets/pet.js"></script>
   <script src="assets/court.js"></script>
   <script src="assets/case-search.js"></script>
+  <script src="assets/case-graph.js"></script>
 </body>
 </html>

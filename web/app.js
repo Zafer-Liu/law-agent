@@ -20,6 +20,7 @@
       tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
       tab.classList.add("active");
       tab.setAttribute("aria-selected", "true");
+      if (innerWidth <= 960) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
       document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
       document.body.classList.toggle("qa-active", tab.dataset.tab === "qa");
       closeConversationDrawer();

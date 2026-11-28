@@ -33,6 +33,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import basics as basics_module
+from .case_graph import CaseGraph, CaseGraphError
 from .case_vectors import CaseSearch, CaseSearchError, MODEL as CASE_CLOUD_MODEL, case_reference_hits
 from . import matter as matter_module
 from . import qa
@@ -458,6 +459,8 @@ def create_app() -> Flask:
     uploads_dir.mkdir(parents=True, exist_ok=True)
     embedder = EmbeddingClient()
     case_search = CaseSearch()
+    case_graph = CaseGraph()
+    app.extensions["case_graph"] = case_graph
     qa_llm = LLMClient("LAW_LLM")
     court_llm = LLMClient("LAW_COURT_LLM")
     pkulaw = PkulawClient()
@@ -519,6 +522,7 @@ def create_app() -> Flask:
                         "jev_configured": jev_configured(),
                         "web_search_configured": websearch.configured,
                         "case_search_configured": case_search.configured,
+                        "case_graph_configured": case_graph.configured,
                         "retrieval_backend": "vector+lexical+fts5" if embedder.configured else "lexical+fts5"})
 
     @app.get("/api/basics")
@@ -704,6 +708,48 @@ def create_app() -> Flask:
         response = jsonify(model=case_search.model, matches=matches)
         response.cache_control.no_store = True
         return response
+
+    def graph_api_response(operation, *args):
+        try:
+            result = operation(*args)
+        except CaseGraphError as exc:
+            return jsonify(error=str(exc)), getattr(exc, "status_code", 503)
+        except Exception as exc:
+            LOG.warning("民事案例图谱查询失败 · %s", type(exc).__name__)
+            return jsonify(error="图谱服务暂不可用，请稍后重试"), 503
+        response = jsonify(result)
+        response.cache_control.no_store = True
+        return response
+
+    def graph_case_selector():
+        value = request.args.get("case_no", "15")
+        if not re.fullmatch(r"[1-9][0-9]{0,3}", value):
+            return None
+        number = int(value)
+        return number if 1 <= number <= 1000 else None
+
+    @app.get("/api/case-graph/config")
+    def case_graph_config():
+        require_user()
+        return graph_api_response(case_graph.summary)
+
+    @app.get("/api/case-graph/neighborhood")
+    def case_graph_neighborhood():
+        require_user()
+        number = graph_case_selector()
+        facet = request.args.get("facet", "evidence")
+        if number is None or facet not in {"evidence", "law", "metadata"}:
+            return jsonify(error="案例编号须为1至1000，关系视图须为evidence、law或metadata"), 400
+        return graph_api_response(case_graph.neighborhood, number, facet)
+
+    @app.get("/api/case-graph/related")
+    def case_graph_related():
+        require_user()
+        number = graph_case_selector()
+        value = request.args.get("limit", "12")
+        if number is None or not re.fullmatch(r"[1-9][0-9]?", value) or not 1 <= int(value) <= 50:
+            return jsonify(error="案例编号须为1至1000，关联案件数量须为1至50"), 400
+        return graph_api_response(case_graph.related, number, int(value))
 
     @app.get("/api/auth/me")
     def auth_me():

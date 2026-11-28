@@ -60,7 +60,11 @@
     for (const [label, text] of [['案件事实', hit.facts], ['裁判理由', hit.reasoning], ['裁判结果', hit.outcome]]) {
       details.append(element('h4', label), element('p', text || '源文书未提取该字段。'));
     }
-    item.append(details);
+    const graphButton = element('button', '在图谱中查看关系', 'text-btn case-graph-link');
+    graphButton.type = 'button';
+    graphButton.addEventListener('click', () => window.dispatchEvent(
+      new CustomEvent('case-graph:open', { detail: { caseNo: hit.case_no } })));
+    item.append(details, graphButton);
     return item;
   }
 
